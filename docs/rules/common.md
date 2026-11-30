@@ -1,7 +1,7 @@
 # INSPIREI Common Agent Rules
 
 <!-- managed-by: INSPIREI/agent-harness -->
-Harness-Version: 1.0.19
+Harness-Version: 1.0.20
 
 この文書は全repo共通です。各repo固有の契約は `project.md` を正本とします。
 
@@ -58,6 +58,21 @@ Harness-Version: 1.0.19
 - 未マージ、保護対象、共有中、別作業、所有者不明のブランチは削除しない。削除対象は完了した自分の作業ブランチに限定する。
 - 通常CIの既知失敗・未実行はPRとSTATUSへ明記する。レビュー指摘と変更に応じた検証結果を確認してマージ可否を判断する。製品受入、発注・本番ゲートは維持する。
 - `.git/index.lock` はGitプロセスが動いていないこととstaleであることを確認した場合だけ除去する。
+
+## 作業ブランチを残さない（DEFAULT・2026-12-01 井上さん指示）
+
+井上さん「orca、ブランチをたくさん切られて、それが作業後残り続けるのが不満。毎度自走作業後はマージしてmainに一本化して欲しい」。
+
+- 自走作業とOrca workerの完了条件は「成果が基底ブランチへ一本化されていること」とする。実装した、PRを作った、ローカルにcommitした、だけでは完了ではない。
+- 成果を出したら同じセッションのうちに push → ready PR → merge → ローカル同期 → 作業ブランチのローカル・origin削除まで行う（「標準の完了範囲」）。
+- 一本化できないときは、ブランチ名・SHA・残作業・再開条件・方針（統合する／破棄する）を `docs/roadmap/MILESTONES.md` へ残債として書く。黙って残さない。
+- 中断・失敗・トークン切れで終わったworkerのブランチは親が回収する。`worker_done` が来なくても、親は自分が起動したworkerのブランチを一本化するか残債登録する。
+- 新しいブランチを切る前に、そのrepoの残債を確認し、先に一本化できるものを片付ける。残債を積み増さない。
+- 棚卸しと片付けは Master（`D:\INSPIREI`）の `tools/workspace/Close-WorkBranches.ps1`（既定はread-onlyのpreview、`-Apply` で削除、`-Fetch` で最新化してから判定、`-PruneWorktrees` で消えたworktree参照の掃除）。自動削除の対象は `merged` と `squash-merged` だけで、未マージ・他者・保護ブランチは自動削除しない。
+- Claude Codeのstop hook（`~/.claude/hooks/branch-tidy.ps1`）が応答の終わりにマージ済みの自分の作業ブランチを削除し、未マージの残債件数を知らせる。この通知を無視して次の作業へ進まない。
+- `git branch -d` は手元の基底ブランチ基準で判定するため、ローカルが古い場合とsquash mergeの場合に拒否する。`origin/<base>` の祖先であることを確認してから `--delete --force` する。
+- git の `user.name` はPC別（`a_hancho-desktop` 等）。自分のブランチを他者の作業と誤判定して整理対象外にしない。
+- Orcaのworktreeとセッションは自分の判断で削除・停止しない（「セッションを勝手にアーカイブしない」）。worktreeの自動片付けはOrca設定のcleanupルールで行い、設定の変更はユーザー本人が行う。
 
 ## Research
 
