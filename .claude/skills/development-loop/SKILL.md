@@ -9,14 +9,14 @@ description: Milestoneから関連作業を選び、調査、計画、実装、�
 
 ユーザー自身のINSPIREI repoでは、依頼された作業のpush・PR・mergeを標準完了範囲として進める。他者へ届く通知（他者PRへのコメント、外部repo、メール・チャット等）は承認まで行わない。
 
-1. `git status`、`STATUS.md`、`docs/roadmap/MILESTONES.md` を確認する。commitまで行う依頼では、実装前に `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-harness/Test-GitWriteAccess.ps1` を実行する。
+1. `git status`、`STATUS.md`、`docs/roadmap/MILESTONES.md` を確認する。あわせて `pwsh -NoProfile -File tools/workspace/Close-WorkBranches.ps1 -Repository <repo> -Fetch`（read-only）でこのrepoのブランチ残債を見て、先に一本化できるものがあれば今回のバッチへ入れる。新しいブランチを切って残債を積み増さない。commitまで行う依頼では、実装前に `powershell -NoProfile -ExecutionPolicy Bypass -File tools/agent-harness/Test-GitWriteAccess.ps1` を実行する。
 2. 依存関係と変更領域が近い項目を、説明・検証・ロールバック可能な作業バッチへまとめる。親は担当範囲、所有境界、依存関係、固有契約、受入条件、禁止事項を定め、チームを積極的に使う。独立タスクは並列に進め、Scene／Prefab等の競合する成果物は単独ownerに割り当てる。
 3. 非自明・複数領域の仕事では設計と受入条件をplanner、調査をresearcher、領域固有の判断を専門Agentへ積極的に委譲する。最新性や外部仕様が関係すれば現在の事実を調査する。親は結果を固有契約と照合し、採否を根拠とリスクに応じて判断する。
 4. 実装と利用可能な検証をbuilderへ積極的に委譲し、検証証拠を生のまま返してもらう。視覚・空間・デザイン判断に品質が依存する作業の核心部分はcraft-builder（上位モデル）へ委譲し、同じタスク内の機械的な部分はbuilderへ分ける。builderのエスカレーション自己申告を受けたらcraft-builderに修正または引き継ぎさせる。他者の変更を戻さないよう伝える。
 5. 固有契約、diff、回帰、検証結果の確認をreviewerへ積極的に委譲する。親は指摘、修正、検証結果、未検証範囲を統合する。視覚・空間の成果物はsenior-reviewer（上位モデル）がrender・画像で最終確認する。上位モデルは `docs/rules/common.md` の消費ペースの範囲で使う。
 6. 実装できる範囲は作り切る。別AI、実機、外部権限が必要な調整だけ、具体的な後続項目にする。
 7. MilestoneとSTATUSを更新する。未検証を完了扱いしない。
-8. 関連変更を意図的にstageし、commit、push、ready PR、merge、ローカル同期、今回のマージ済み作業ブランチのローカル・origin削除まで行う。
+8. 関連変更を意図的にstageし、commit、push、ready PR、merge、ローカル同期、今回のマージ済み作業ブランチのローカル・origin削除まで行う。ここまでで「成果が基底ブランチへ一本化されている」状態にする。一本化できないときは、ブランチ名・SHA・残作業・再開条件・方針をMILESTONESへ残債として書く（`docs/rules/common.md` の「作業ブランチを残さない」）。
 9. 次の着手可能な作業バッチがあり、ユーザーが継続を求めている場合は続ける。
 
 同一エラーを繰り返すだけのループを避け、原因・試行・次の仮説を残す。

@@ -17,9 +17,9 @@ description: 作業を意図的にcommitし、push、ready PR作成、マージ�
 6. PRがMERGEDであることと、削除対象が今回の作業ブランチであることを確認する。
 7. ローカルを既定ブランチへ戻し、`pull --ff-only` で最新化する。
 8. マージ済み作業ブランチを `git branch -d <branch>` と `git push origin --delete <branch>` でローカル・originの両方から削除する。hosting側ですでにremote削除済みなら、その事実を確認する。
-9. squash／rebase mergeのため `-d` が拒否した場合だけ、PRのMERGED状態と対象branchの一致を再確認してからローカルの `-D` を許可する。
+9. `git branch -d` は手元の基底ブランチ基準で判定するため、ローカルが古い場合とsquash／rebase mergeの場合に拒否する。拒否されたときは `git merge-base --is-ancestor <tip> origin/<base>`（またはMERGED PRのheadRefOidとtipの一致）を再確認してから `--delete --force` する。`tools/workspace/Close-WorkBranches.ps1 -Apply` はこの判定を実装済みで、未マージブランチは削除しない。
 10. `git fetch origin --prune` 後、`git branch --list <branch>` と `git branch -r --list origin/<branch>` がどちらも空であることを確認する。
-11. 未マージ、保護対象、共有中、別作業、所有者不明のブランチは削除しない。
+11. 未マージ、保護対象、共有中、別作業、所有者不明のブランチは削除しない。一本化できずに残すブランチは、ブランチ名・SHA・残作業・再開条件・方針をMILESTONESへ残債として書く（`docs/rules/common.md` の「作業ブランチを残さない」）。
 12. 秘密情報、復旧困難な変更、発注、課金、本番操作が含まれる場合は停止して確認する。
 
 `index.lock: Permission denied` の場合、Codex標準の `workspace-write` が `.git` を保護している可能性を先に確認する。trusted projectのPermission Profileでもpreflightが失敗するときだけ、OS属性・ACL・stale lockを調べる。lockはactiveなGitプロセスがなくstaleと確認できた場合だけ除去する。

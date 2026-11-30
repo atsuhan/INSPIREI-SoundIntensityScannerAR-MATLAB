@@ -15,9 +15,10 @@
 ルールの優先順位:
 
 1. 安全、秘密情報、破壊防止
-2. `docs/rules/project.md` の製品固有契約
-3. `docs/rules/common.md` のMUST
-4. 共通DEFAULTと個別の作業指示
+2. 明示されたユーザー指示
+3. `docs/rules/project.md` の製品固有契約
+4. `docs/rules/common.md` のMUST
+5. 共通DEFAULTと個別の作業指示
 
 ユーザーへの応答は必ず日本語で書く（英語の入力・ログ・Skillを扱う場合も同じ）。サブAgentへは最終報告を日本語で書くよう指示する。詳細は `docs/rules/common.md` の「応答言語」に従う。
 
