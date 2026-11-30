@@ -1,7 +1,7 @@
 # INSPIREI Common Agent Rules
 
 <!-- managed-by: INSPIREI/agent-harness -->
-Harness-Version: 1.0.18
+Harness-Version: 1.0.19
 
 この文書は全repo共通です。各repo固有の契約は `project.md` を正本とします。
 
@@ -94,6 +94,22 @@ Harness-Version: 1.0.18
 - 週間の上位モデル枠の使用率が、週の経過率（リセットまでの残り時間から計算）を15ポイント以上上回ったら、上位モデルはcraft-builderの視覚判断の核心とsenior-reviewerの視覚最終確認だけに絞る。plannerへの上位モデル指定や追加相談は2番手で行う。
 - 使用率が80%を超えたら、新たな上位モデルの起動を控えて2番手で進める。視覚の最終確認が残った場合は未検証としてMilestoneへ記録し、PASSにしない。
 - 2番手で代替した事実（役割、使ったモデル、理由）は、PR本文またはMilestoneへ短く残す。
+
+### Orcaでの並列運用とエージェント切替（DEFAULT・2026-11-30 井上さん指示）
+
+- 井上さん「実装内容やトークン残量によってエージェント切り替えながら並列ですすめる」。対象は Orca 上で動くセッション（環境変数 `ORCA_CLI_COMMAND` がある）。Orca が無い環境ではこの節を省略し、サブAgentだけで進める。
+- 並列の単位を使い分ける。同じブランチ内で閉じる調査・レビュー・小さな実装は自分のサブAgent。別ブランチで独立して進む実装、別repoの作業、別のエージェント（Claude⇔Codex）に任せる作業は、Orca の worktree と worker で進める（結果を受け取って統合するなら `orchestration` Skill、渡し切りの引き継ぎなら `orca-cli` Skill）。コマンドは Skill が返す版数一致のガイドに従い、推測で打たない。
+- 並列用の worktree は素の `git worktree add` ではなく Orca 経由で作る。Orca が把握していない worktree は一覧に出ず、残骸になる。
+- エージェントとモデルは「モデル選択」の作業種別で決め、worker 起動時に `--agent`・`--model`・`--effort` で明示する。視覚・空間判断の核心は Claude `fable`／Codex `gpt-6.2-astra`、計画と通常レビューは Claude `opus`／Codex `gpt-6.2-sol`、機械的な実装は Claude `sonnet`／Codex `gpt-6.2-sol`。
+- worker を起動する前に `tools/agent-harness/Get-AgentUsage.ps1` で残量を見る（Orca が持つ Claude／Codex の週間使用率と、週の経過率との差を返す）。
+  - どちらも余裕がある: 既定のエージェントで進める。実装とそのレビューを別のエージェントに分けると独立性が上がる（任意）。
+  - 片方が週の経過率を15ポイント以上上回る、または80%超: 新しい worker はもう片方で起動する。
+  - 両方とも余裕がない: 並列数を減らし、機械的な作業を優先する。上位モデルが要る視覚の最終確認は未検証として残し、PASSにしない。
+  - 切り替えた事実（役割、エージェント、モデル、理由）は PR本文またはMilestoneへ短く残す。
+- worker への依頼文には、対象repoとブランチ、対象ファイル、固有契約、受入条件、禁止事項、「最終報告は日本語」を書く。同じファイル・Scene／Prefab を二者に書かせない。Unity Editor を使う工程は1つの worker にまとめる。
+- 同時に動かす worker は3本程度までを目安とし、親が結果を固有契約と照合して統合する。worker の完了報告だけで親タスクをPASSにしない。
+- worker にも MUST はそのまま適用する（人間への送信前確認、発注・本番ゲート、秘密保護、既存変更の保全）。
+- worker の worktree とセッションは、作業が終わっても自分の判断で削除・アーカイブ・停止しない（「セッションを勝手にアーカイブしない」）。片付けはユーザーの指示、`tidy-all` の質疑、ユーザーが設定した Orca の cleanup ルールで行う。
 
 ### エスカレーションと引き継ぎ（DEFAULT）
 
