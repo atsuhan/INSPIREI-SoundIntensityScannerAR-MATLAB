@@ -1,7 +1,7 @@
 # INSPIREI Common Agent Rules
 
 <!-- managed-by: INSPIREI/agent-harness -->
-Harness-Version: 1.0.21
+Harness-Version: 1.0.22
 
 この文書は全repo共通です。各repo固有の契約は `project.md` を正本とします。
 
@@ -88,7 +88,7 @@ Harness-Version: 1.0.21
 - `docs/roadmap/MILESTONES.md` を新しく作らない。まだMILESTONES運用のrepoは移行まで併存してよい。移行するときは実コードとの突き合わせ棚卸しを先に行い（OTOMIRU-Unityでは旧台帳の21%が実は完了済みだった）、機械的な一括移行で完了済み項目をopen Issueとして復活させない。旧台帳は削除せず `docs/roadmap/archive/` へ全文残し、Issue本文に旧ID（`FTR-37a` 等）を書いて辿れるようにする。移行の日付・理由・対応表は decision へ記録する。
 - 製品フォルダ（`INSPIREI-OTOMIRU/` 等）の横断MILESTONEは、repoをまたぐ方針の管理として残す。子repoの実行タスクはIssue、親フォルダは方針と横断区分という二層にする。
 - GitHubではIssueとPRが同じ番号列を共有する。文書で `#<番号>` を書くときは、Issueなら `Issue #123`、PRなら `PR #123` と種別を添える。
-- Notionは見える化・共有用の写し。`起票元` に `GitHub Issue`、`関連`／`正本` にrepo名とIssue番号を書き、二重管理にしない。
+- 開発タスクはNotionに置かない（Issueが唯一の台帳）。Notionへ写さず、二重管理しない。
 - Slack通知はIssueの増減を流さない（井上さん指示「Issueの増減はSlackで通知しないように」）。各 `#1_prj_*-git` チャンネルで `/github unsubscribe <owner/repo> issues` を実行する。設定変更はユーザー本人が行う。
 
 ## Research
@@ -232,9 +232,11 @@ orca automations create --name "<repo> autopilot" --trigger "*/30 * * * *" `
 - 長期的なdecisionは追記で残し、方針を覆す場合は旧記録を消さず、新しいdecisionから差し替えを明記する。
 - 完了項目は定期的に `docs/roadmap/archive/` へ移し、IDを再利用しない。
 
-## Notion（タスク・資料）
+## Notion（手元のタスクとメモだけ）
 
-- どのrepoからでも `notion` Skillで、Notionの「タスク」DBへタスクを登録・更新し、「資料」DBへ共有用の文書を載せられる。DBの構成の正本は INSPIREI-Manager の `.claude/notion-structure.md`。
-- repoの作業台帳はGitHub Issues（未移行repoは `docs/roadmap/MILESTONES.md`）、文書の正本はrepo。Notionは見える化・期限管理・共有用の写しとし、載せるときは `関連`／`正本` 欄にrepo名・パス・Issue番号・commitを書いて二重管理にしない。
-- 開発タスク（Issue番号・未移行repoはMILESTONESのID）はタスクDBに1件ずつ行を作らず、プロジェクトごとの「常時対応」カードの本文に全件を書く。事務・案件・個人のタスクを埋もれさせない。
+- Notionは無料プランで、井上さんの手元タスク（事務・案件・個人）とメモ（議事録DB）だけに使う（2026-12-01 井上さん指示）。開発タスクはNotionに置かず、各repoのGitHub Issueだけで管理する。「常時対応」カードは廃止した。
+- 「資料」DBは廃止した（アーカイブ済み）。文書の共有は正本のrepo／Driveで行い、Notionへ資料化しない。
+- **AIがNotionへタスクを作るのは、ユーザーが明示的に頼んだときだけ。** 調査結果・計画・決定記録・補助金や申請の記述などからAIの判断でタスクを起票しない（頼まれていない申請タスクを5件起票した事故の再発防止）。
+- 頼まれた範囲の既存タスクの更新・完了処理と、「Claude担当」ビューからのタスクの拾い上げは行ってよい。使い方は `notion` Skill。DBの構成の正本は INSPIREI-Manager の `.claude/notion-structure.md`。
+- 無料プランの制約: MCPのSQLクエリは回数上限があるので、読むときはviewモードを使う。添付は1ファイル5MBまで。
 - Notion上のコメント・mention・共有・公開は「人間への送信前確認」に従う。
