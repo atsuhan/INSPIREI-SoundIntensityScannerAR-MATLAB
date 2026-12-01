@@ -80,6 +80,18 @@ octave --no-gui --eval "addpath('tests'); runAllTests"
 
 1件でもFAILがあれば `runAllTests` は非0の終了コードで終わる。
 
+Signal Processing Toolbox がある MATLAB では、p-p 法の複素スペクトルと帯域積算を `cpsd` で照合できる。
+
+```matlab
+startup
+addpath('tests');
+verifyCrossSpectrumWithCpsd
+```
+
+照合では窓とセグメントごとの平均除去をそろえ、`cpsd` にはチャンネル2、1の順に渡す。
+片側 PSD に周波数刻み `fs/nfft` を掛けると、SISAR の `conj(P1).*P2` 規約によるビン当たりパワーになる。
+[MathWorks の `cpsd` の定義](https://www.mathworks.com/help/signal/ug/nonparametric-methods.html)
+
 ## 必要なToolbox
 
 - Aerospace Toolbox（quatrotate, quatmultiply）

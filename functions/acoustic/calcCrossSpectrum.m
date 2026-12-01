@@ -15,14 +15,13 @@ function [gxy, freq] = calcCrossSpectrum(x, y, fs, nfft, overlapRatio)
 %       overlapRatio - セグメント重複率 0以上1未満（省略時 0.5）
 %
 %   出力:
-%       gxy  - 片側クロススペクトル [nfft/2+1 x 1]（複素数, パワー表記）
+%       gxy  - 片側クロススペクトル [floor(nfft/2)+1 x 1]（複素数, パワー表記）
 %              gxy(k) = mean_seg(conj(X_k).*Y_k) * 2 / (nfft*sum(w.^2))
-%              （DCとNyquistは x1。他は x2）
-%       freq - 周波数ベクトル [Hz]（0 から fs/2、長さ nfft/2+1）
+%              （DCと、nfftが偶数の場合のNyquistビンは係数1。他は係数2）
+%       freq - 周波数ベクトル [Hz]（0 から floor(nfft/2)*fs/nfft）
 %
 %   規約:
 %       - conj(X).*Y 規約（G(f) = conj(X(f)).*Y(f) の平均）。
-%         MATLAB cpsd との数値上の一致は未検証（下記スケーリングの節を参照）。
 %       - パワー表記（Hz密度ではないスペクトル）。
 %         x==y のとき sum(real(gxx)) ≈ mean(x.^2)（Parseval, 窓補正込み）
 %       - 窓: 周期Hann w = 0.5*(1-cos(2*pi*(0:nfft-1)/nfft))（自前生成、Toolbox非依存）
@@ -32,14 +31,11 @@ function [gxy, freq] = calcCrossSpectrum(x, y, fs, nfft, overlapRatio)
 %       - Welch平均: 50%（既定）オーバーラップでセグメント分割し、
 %         conj(X_k).*Y_k をセグメント間で平均した後にスケーリングする
 %
-%   スケーリングの根拠・MATLABとの関係（未検証）:
+%   スケーリングの根拠・MATLABとの関係:
 %       本関数の gxy は「ビン当たりパワー」（PSD × Δf、Δf=fs/nfft）に相当する
-%       表記であり、Hz密度（PSD, 単位 [単位^2/Hz]）ではない。
-%       MATLAB の cpsd(x, y, w, noverlap, nfft, fs)（既定オプション 'psd'）が
-%       返す値は PSD [単位^2/Hz] であるため、本関数の gxy は
-%       おおよそ cpsd(...) * fs/nfft に相当するはず（MATLAB未導入のため未検証）。
-%       cpsd の 'power' オプション（Δf補正済みのバンド幅補正パワー）とは
-%       スケーリングの定義が異なる可能性があるため、明示的に区別する。
+%       表記。窓とセグメントの平均除去をそろえ、MATLAB の cpsd に y, x の順で
+%       渡したときの片側 PSD [単位^2/Hz] に Δf を掛けた値と一致する。
+%       再現手順: tests/verifyCrossSpectrumWithCpsd.m
 %
 %   出典:
 %       - P. Welch, "The use of fast Fourier transform for the estimation of
