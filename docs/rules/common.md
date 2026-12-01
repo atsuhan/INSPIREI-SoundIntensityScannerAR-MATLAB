@@ -1,7 +1,7 @@
 # INSPIREI Common Agent Rules
 
 <!-- managed-by: INSPIREI/agent-harness -->
-Harness-Version: 1.0.20
+Harness-Version: 1.0.21
 
 この文書は全repo共通です。各repo固有の契約は `project.md` を正本とします。
 
@@ -65,7 +65,7 @@ Harness-Version: 1.0.20
 
 - 自走作業とOrca workerの完了条件は「成果が基底ブランチへ一本化されていること」とする。実装した、PRを作った、ローカルにcommitした、だけでは完了ではない。
 - 成果を出したら同じセッションのうちに push → ready PR → merge → ローカル同期 → 作業ブランチのローカル・origin削除まで行う（「標準の完了範囲」）。
-- 一本化できないときは、ブランチ名・SHA・残作業・再開条件・方針（統合する／破棄する）を `docs/roadmap/MILESTONES.md` へ残債として書く。黙って残さない。
+- 一本化できないときは、ブランチ名・SHA・残作業・再開条件・方針（統合する／破棄する）を、ラベル `残債` のGitHub Issueとして起票する。黙って残さない。
 - 中断・失敗・トークン切れで終わったworkerのブランチは親が回収する。`worker_done` が来なくても、親は自分が起動したworkerのブランチを一本化するか残債登録する。
 - 新しいブランチを切る前に、そのrepoの残債を確認し、先に一本化できるものを片付ける。残債を積み増さない。
 - 棚卸しと片付けは Master（`D:\INSPIREI`）の `tools/workspace/Close-WorkBranches.ps1`（既定はread-onlyのpreview、`-Apply` で削除、`-Fetch` で最新化してから判定、`-PruneWorktrees` で消えたworktree参照の掃除）。自動削除の対象は `merged` と `squash-merged` だけで、未マージ・他者・保護ブランチは自動削除しない。
@@ -73,6 +73,23 @@ Harness-Version: 1.0.20
 - `git branch -d` は手元の基底ブランチ基準で判定するため、ローカルが古い場合とsquash mergeの場合に拒否する。`origin/<base>` の祖先であることを確認してから `--delete --force` する。
 - git の `user.name` はPC別（`a_hancho-desktop` 等）。自分のブランチを他者の作業と誤判定して整理対象外にしない。
 - Orcaのworktreeとセッションは自分の判断で削除・停止しない（「セッションを勝手にアーカイブしない」）。worktreeの自動片付けはOrca設定のcleanupルールで行い、設定の変更はユーザー本人が行う。
+
+## 作業タスクはGitHub Issueで管理する（DEFAULT・2026-12-01 井上さん指示）
+
+井上さん「各リポジトリ作業系のタスクはIssueで管理するようにしたい」。`INSPIREI-OTOMIRU-Unity` が2026-12-01にMarkdown台帳（`docs/roadmap/MILESTONES.md`）からGitHub Issuesへ移した方式（PR #2683。理由は「Markdown台帳が実体とズレて腐る」）を全repoへ広げる。
+
+- **Agentの作業台帳は、そのrepoのGitHub Issuesとする。** 人間向けの現在地は `STATUS.md`、長期の決定記録は `docs/decisions/decisions.md`（または `docs/decisions.md`）、設計書は `docs/specs/`、設計の詳細や経緯は `docs/` 配下のまま変えない。Issueは「いま何をするか」だけを持つ。
+- ラベルは6種で「誰が今動けるか」を表す（種別分類ではなくレーン分類）。`ai`（AIが今すぐ着手できる・受入条件が確定）／`判断`（オーナーの回答待ち。答えが出たら `ai` へ移す）／`実機`（実機・機材があれば確認できる。AIが手順を出す）／`構想`（これから追加したい機能。着手時期未定）／`バグ`（不具合。直したら閉じる）／`残債`（一本化できなかった作業ブランチ）。定義の正本はMasterの `agent-harness/github/labels.json`、全repoへの反映は `tools/workspace/Sync-IssueLabels.ps1`（既定preview、`-Apply` で作成・更新。既存ラベルは削除しない）。
+- Issueには必ずラベルを1つ以上付ける。優先度は本文の冒頭に `優先: 最優先|高|中|低` と書く（タイトルに埋めない）。受入条件は検証コマンドで確認できる形のチェックリストにする。
+- Issueテンプレートの正本はMasterの `agent-harness/github/ISSUE_TEMPLATE/`（`task.md`／`field-check.md`）。移行時に対象repoの `.github/ISSUE_TEMPLATE/` へコピーし、repo固有の禁止事項（触ってはいけない成果物など）を追記する。**既にテンプレートがあるrepoは上書きしない**（固有の記述が消える）。`field-check.md` は実機・機材を持つrepoにだけ置く。
+- 自走は `gh issue list --label ai --state open` から選ぶ。`判断`・`構想` はループ対象外、`実機` はAIが手順を用意するところまで進める。
+- **Issueは必ずPRで閉じる。** PR本文に `closes #<番号>` を書き、mergeで自動closeさせる。受入条件を満たさないまま閉じない。満たせなかった項目は未検証として本文に残し、Issueを開けたままにする。
+- 調査・設計が必要なIssueは、結果をそのIssueのコメントへ追記してから実装に入る。会話の中だけに残さない。
+- `docs/roadmap/MILESTONES.md` を新しく作らない。まだMILESTONES運用のrepoは移行まで併存してよい。移行するときは実コードとの突き合わせ棚卸しを先に行い（OTOMIRU-Unityでは旧台帳の21%が実は完了済みだった）、機械的な一括移行で完了済み項目をopen Issueとして復活させない。旧台帳は削除せず `docs/roadmap/archive/` へ全文残し、Issue本文に旧ID（`FTR-37a` 等）を書いて辿れるようにする。移行の日付・理由・対応表は decision へ記録する。
+- 製品フォルダ（`INSPIREI-OTOMIRU/` 等）の横断MILESTONEは、repoをまたぐ方針の管理として残す。子repoの実行タスクはIssue、親フォルダは方針と横断区分という二層にする。
+- GitHubではIssueとPRが同じ番号列を共有する。文書で `#<番号>` を書くときは、Issueなら `Issue #123`、PRなら `PR #123` と種別を添える。
+- Notionは見える化・共有用の写し。`起票元` に `GitHub Issue`、`関連`／`正本` にrepo名とIssue番号を書き、二重管理にしない。
+- Slack通知はIssueの増減を流さない（井上さん指示「Issueの増減はSlackで通知しないように」）。各 `#1_prj_*-git` チャンネルで `/github unsubscribe <owner/repo> issues` を実行する。設定変更はユーザー本人が行う。
 
 ## Research
 
@@ -122,7 +139,7 @@ Harness-Version: 1.0.20
   - 両方とも余裕がない: 並列数を減らし、機械的な作業を優先する。上位モデルが要る視覚の最終確認は未検証として残し、PASSにしない。
   - 切り替えた事実（役割、エージェント、モデル、理由）は PR本文またはMilestoneへ短く残す。
 - worker への依頼文には、対象repoとブランチ、対象ファイル、固有契約、受入条件、禁止事項、「最終報告は日本語」を書く。同じファイル・Scene／Prefab を二者に書かせない。Unity Editor を使う工程は1つの worker にまとめる。
-- 同時に動かす worker は3本程度までを目安とし、親が結果を固有契約と照合して統合する。worker の完了報告だけで親タスクをPASSにしない。
+- 同時に動かす worker は、repoをまたいで6本程度までを目安とする（2026-12-01 井上さん指示「もっと並列で開発をすすめてもらえるように」）。1つのrepoに write worker は1本だけ。Unity Editor を使う工程は全体で同時に1本だけとし、Editor を持たない worker は本数の上限内で積極的に増やす。マシンが詰まる（ビルド・import・テストが待たされる）ときだけ本数を落とす。親は結果を固有契約と照合して統合し、worker の完了報告だけで親タスクをPASSにしない。
 - worker にも MUST はそのまま適用する（人間への送信前確認、発注・本番ゲート、秘密保護、既存変更の保全）。
 - worker の worktree とセッションは、作業が終わっても自分の判断で削除・アーカイブ・停止しない（「セッションを勝手にアーカイブしない」）。片付けはユーザーの指示、`tidy-all` の質疑、ユーザーが設定した Orca の cleanup ルールで行う。
 
@@ -155,6 +172,29 @@ Harness-Version: 1.0.20
 - 合成・Editor・static証拠で実機・精度・発注・製品受入をPASSにしない。部分バッチの検証を親タスク全体の完了へ流用しない。
 - 調査やレビュー担当は対象を書き換えない役割を基本とする。権限設定と実効権限は区別し、確認していない権限を保証したと報告しない。
 
+### 最も速い道を選ぶ（DEFAULT・2026-12-01 井上さん指示）
+
+井上さん「実装はAIがすべてやる前提で、もっとも爆速な方法を適宜判断してとったり、止まってたら再起動するように」。
+
+- 実装はAIが全部やる前提で、同じ成果に到達する最も速い道を選ぶ。確認の回数・Agent数・検証の重さ・報告の往復は、リスクに見合う最小にする。Unity Editor の起動、全件検証、重複調査、見回りを足す前に、それが判断を変えるかを問う。
+- 判断に迷ったら、動くものを先に作って検証で確かめる。仕様の曖昧さは前提を明記して進め、答えを待って止まらない。待ちが発生したら、その間に別の独立した作業へ移る。
+- 関連作業は1本のPRにまとめ、細かいPRを連続で作らない（「標準の完了範囲」）。
+- 速度のために崩さないもの: 秘密保護、復旧困難な操作の権限確認、既存変更の保全、未検証をPASSにしない、製品受入・発注・本番ゲート、人間への送信前確認。
+
+### 止まったら自動で再開する（DEFAULT・2026-12-01 井上さん指示）
+
+- repoごとにOrcaのautomationを1本置き、`--precheck` で「着手できる仕事があり、かつそのrepoでエージェントが動いていない」ときだけ起動する。判定は `tools/workspace/Test-AutopilotDue.ps1 -Repository <manifest名>`（exit 0 のときだけ走る。判断できないときはスキップ側に倒す）。
+- 作成例:
+
+```powershell
+orca automations create --name "<repo> autopilot" --trigger "*/30 * * * *" `
+  --precheck "pwsh -NoProfile -File D:\INSPIREI\tools\workspace\Test-AutopilotDue.ps1 -Repository <repo>" `
+  --prompt "<自走の指示>" --provider claude --repo name:<repo>
+```
+
+- automationが起動したセッションにも通常の規則がそのまま適用される（Issueから選ぶ、成果を基底ブランチへ一本化する、未検証をPASSにしない）。
+- 動いているセッションを二重起動しないよう、precheckの `working` 判定を必ず通す。automationの作成・停止・削除はユーザー本人の指示で行い、Agentが勝手に止めない（「セッションを勝手にアーカイブしない」）。
+
 ## Unity プロジェクトの検証（DEFAULT・2026-11-18 井上さん裁定）
 
 - 対象は manifest で profile が unity の repo すべて。井上さん「検証に時間食いすぎ」「週1回井上と一緒にチェック。とにかく早く終わらせて。トークンも食ってほしくない」。
@@ -166,11 +206,11 @@ Harness-Version: 1.0.20
 
 ### 自走時の Unity Editor の使い方（DEFAULT・2026-11-25 井上さん裁定）
 
-- 井上さん「Unityエディターは立ち上げすぎない。Unityとは別で開発できるのを並行してやって、少ないエディターで1回の実行でまとめて確認したらええやん」。OTOMIRU-Unity の進め方を Unity の全 repo に適用する。
-- Unity Editor は repo ごとに原則1つだけ起動する。worktree や Agent ごとに Editor を立ち上げない。起動済みの Editor があれば使い回す。
-- Editor が要らない作業（純粋 C# の Domain・テスト追加、文書、スクリプト、MATLAB 等との数値照合、レビュー）は、Editor の空きを待たずに並行して進める。
-- Editor が必要な確認（compile、関連 EditMode、Scene／Prefab の操作）は、溜めておき、1つの Editor で1回の実行にまとめて流す。変更のたびに Editor を起動し直したり、少しずつ何度も流したりしない。
-- 複数の作業を並行するときも、Editor を使う工程は1人の担当にまとめる（Scene／Prefab の単独 owner と同じ考え方）。
+- 井上さん「Unityエディターは立ち上げすぎない。Unityとは別で開発できるのを並行してやって、少ないエディターで1回の実行でまとめて確認したらええやん」（2026-11-25）。「Unityは並列で起動すると重いから、少ないエディターは確認用にしてもらいつつ作業は並列でやるような形で」（2026-12-01）。
+- **Unity Editor は repo ごとに1台だけ、役割は「確認専用」とする。** その1台は本体repo（`D:\INSPIREI\...`）で開き、Orca worktree で Unity を開かない（`Library` が冷えて再importが走る）。worktree や Agent ごとに Editor を立ち上げない。起動済みの Editor があれば使い回す。
+- **実装は Editor を持たない worker が worktree で並列に進める。** 純粋 C# の Domain・テスト追加、文書、スクリプト、MATLAB 等との数値照合、レビュー、UXML・USS の編集は Editor の空きを待たない。
+- Editor が必要な確認（compile、関連 EditMode、Scene／Prefab の操作）は溜めておき、確認専用の1台へ順番に投げて1回の実行にまとめて流す。変更のたびに Editor を起動し直したり、少しずつ何度も流したりしない。
+- Editor を使う工程は1人の担当にまとめる（Scene／Prefab の単独 owner と同じ考え方）。他の worker はその結果を待つ間も自分の範囲を進める。
 - 変えないもの: PR ごとの compile Error 0 と関連 EditMode、週1回の全件確認、未検証を PASS にしない規則。
 
 ## ルールの柔軟性
@@ -184,7 +224,7 @@ Harness-Version: 1.0.20
 ## 文書と状態
 
 - 人間向けの現在地はルートの `STATUS.md` とする。
-- Agentの作業台帳は `docs/roadmap/MILESTONES.md` とする。
+- Agentの作業台帳は各repoのGitHub Issuesとする（「作業タスクはGitHub Issueで管理する」）。まだ移行していないrepoは `docs/roadmap/MILESTONES.md` を使ってよいが、新しい台帳ファイルは作らない。
 - 製品フォルダ（`INSPIREI-OTOMIRU/`、`INSPIREI-PipeScanner/`、`INSPIREI-SISAR/`、`INSPIREI-JRC/`）は、その製品の作業の既定の入口とする（2026-11-25 井上さん承認）。repoをまたぐ方針の正本は製品フォルダの `docs/direction.md`、その決定記録は `docs/decisions.md`。依頼の対象repoは製品フォルダの振り分け表でAgentが決め、ユーザーに「どのrepoに沿って」と指定させない。repoをまたぐ決定は製品フォルダへ上げ、影響する子repoの MILESTONES・spec・`project.md` をまとめて更新する。子repoだけで閉じる決定は子repoの decision に書く。
 - `docs/rules/project.md`、`docs/index.md`、Milestone、設計書、decisionは各repoが所有し、親ハーネス更新では上書きしない。
 - 大規模または長期の設計だけ `docs/specs/` に置く。小変更のために文書を増やさない。
@@ -195,6 +235,6 @@ Harness-Version: 1.0.20
 ## Notion（タスク・資料）
 
 - どのrepoからでも `notion` Skillで、Notionの「タスク」DBへタスクを登録・更新し、「資料」DBへ共有用の文書を載せられる。DBの構成の正本は INSPIREI-Manager の `.claude/notion-structure.md`。
-- repoの作業台帳は引き続き `docs/roadmap/MILESTONES.md`、文書の正本はrepo。Notionは見える化・期限管理・共有用の写しとし、載せるときは `関連`／`正本` 欄にrepo名・パス・ID・commitを書いて二重管理にしない。
-- 開発タスク（MILESTONESのID）はタスクDBに1件ずつ行を作らず、プロジェクトごとの「常時対応」カードの本文に全件を書く。事務・案件・個人のタスクを埋もれさせない。
+- repoの作業台帳はGitHub Issues（未移行repoは `docs/roadmap/MILESTONES.md`）、文書の正本はrepo。Notionは見える化・期限管理・共有用の写しとし、載せるときは `関連`／`正本` 欄にrepo名・パス・Issue番号・commitを書いて二重管理にしない。
+- 開発タスク（Issue番号・未移行repoはMILESTONESのID）はタスクDBに1件ずつ行を作らず、プロジェクトごとの「常時対応」カードの本文に全件を書く。事務・案件・個人のタスクを埋もれさせない。
 - Notion上のコメント・mention・共有・公開は「人間への送信前確認」に従う。
