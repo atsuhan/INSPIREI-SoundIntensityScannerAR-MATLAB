@@ -5,7 +5,7 @@ description: MilestoneとGitの証拠から、人間向けSTATUS.mdを生成・�
 
 # Status
 
-1. `docs/roadmap/MILESTONES.md`、Git状態、最近のPRを確認する。
+1. 作業台帳、Git状態、最近のPRを確認する。作業台帳はGitHub Issues（`gh issue list --state open --json number,title,labels`）で、未移行repoは `docs/roadmap/MILESTONES.md`。
 2. 実装済み、検証済み、未検証、ブロック中を区別する。
 3. `tools/agent-harness/Update-Status.ps1` があれば実行する。
 4. STATUSには現在の重点、作業中、次に着手可能、確認待ち、最近完了を短く表示する。

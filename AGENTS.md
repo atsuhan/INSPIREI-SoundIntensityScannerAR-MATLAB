@@ -10,7 +10,7 @@
 
 親フォルダに製品フォルダ（`../docs/direction.md` がある）があれば、作業前に読む。repoをまたぐ方針の正本はそちらで、方針の相談と複数repoへの反映は製品フォルダで行う。
 
-全docsを一括で読み込まない。人間向けの現在地は `STATUS.md`、Agentの作業台帳は `docs/roadmap/MILESTONES.md` とする。
+全docsを一括で読み込まない。人間向けの現在地は `STATUS.md`、Agentの作業台帳はこのrepoのGitHub Issues（ラベル `ai`／`判断`／`実機`／`構想`／`バグ`／`残債`。着手対象は `gh issue list --label ai --state open`）とする。まだIssueへ移行していないrepoは `docs/roadmap/MILESTONES.md` を使う。詳細は `docs/rules/common.md` の「作業タスクはGitHub Issueで管理する」に従う。
 
 ルールの優先順位:
 

@@ -66,7 +66,7 @@ description: どのrepoからでもNotionの「タスク」DBへタスクを登�
    - `自走`: `自走可`（repo内の実装・文書・テストで完了し、受け入れ条件をAgentが検証できる）／`一部自走`（準備・実装はAgentが進められるが、完了判定に実機・目視・井上確認が要る）／`要人手`（発注・現場・実機計測・外部回答・井上の裁定が先に要る）
    - `自走メモ`: 自走可以外は、人が要る理由を1文
    - `起票元`: `MILESTONES`（repoの台帳にIDがある）／`Notion`（Notionで起票）／`GitHub Issue`。MILESTONESにあるなら `タスクID` にID、`repo` にrepo名を入れる
-4. 開発タスクの扱い: repoの作業台帳は引き続き `docs/roadmap/MILESTONES.md` が正本。開発タスクは行を作らず、上の「常時対応」カードの本文に書く（「Notionに入れて」と言われた開発タスクも同じ）。
+4. 開発タスクの扱い: repoの作業台帳はGitHub Issuesが正本（未移行repoは `docs/roadmap/MILESTONES.md`）。開発タスクは行を作らず、上の「常時対応」カードの本文に書く（「Notionに入れて」と言われた開発タスクも同じ）。
 5. 報告: タイトル・期限・担当・NotionのURLを1行ずつ。
 
 ## B. タスクを拾う・閉じる
