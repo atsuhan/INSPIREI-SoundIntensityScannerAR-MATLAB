@@ -20,7 +20,7 @@ description: 作業を意図的にcommitし、push、ready PR作成、マージ�
 9. `git branch -d` は手元の基底ブランチ基準で判定するため、ローカルが古い場合とsquash／rebase mergeの場合に拒否する。拒否されたときは `git merge-base --is-ancestor <tip> origin/<base>`（またはMERGED PRのheadRefOidとtipの一致）を再確認してから `--delete --force` する。`tools/workspace/Close-WorkBranches.ps1 -Apply` はこの判定を実装済みで、未マージブランチは削除しない。
 10. `git fetch origin --prune` 後、`git branch --list <branch>` と `git branch -r --list origin/<branch>` がどちらも空であることを確認する。
 11. 未マージ、保護対象、共有中、別作業、所有者不明のブランチは削除しない。一本化できずに残すブランチは、ブランチ名・SHA・残作業・再開条件・方針をラベル `残債` のIssueとして起票する（未移行repoはMILESTONESへ書く。`docs/rules/common.md` の「作業ブランチを残さない」）。
-12. 作業がOrca worktreeで行われていた場合は、マージとブランチ削除まで終わったあとにそのworktreeを閉じる（`docs/rules/common.md` の「最新のmainから始めて、マージしたら閉じる」）。自分が起動したworkerのworktreeは親が `orca worktree rm --worktree id:<repoId>::<path> --force` で閉じる。自分が入っているworktreeは消さず、「閉じてよい」と報告する。動作中・未コミット・未マージが残るもの、他者が使っているものは閉じない。
+12. 作業がOrca worktreeで行われていた場合は、マージとブランチ削除まで終わったあとにそのworktreeを閉じる（`docs/rules/common.md` の「最新のmainから始めて、マージしたら閉じる」）。自分が起動したworkerのworktreeは親が `orca worktree rm --worktree id:<repoId>::<path> --force` で閉じる。自分が入っているworktreeは消さず、「閉じてよい」と報告する。動作中・未コミット・未マージが残るもの、他者が使っているものは閉じない。`worktree rm` はローカルブランチを消さない（`--force` でも残る。`--delete-branch` でマージ済みと証明できたものだけ削除、originのブランチはどちらでも残る）ので、手順8〜10のブランチ削除を先に済ませる。
 13. 秘密情報、復旧困難な変更、発注、課金、本番操作が含まれる場合は停止して確認する。
 
 `index.lock: Permission denied` の場合、Codex標準の `workspace-write` が `.git` を保護している可能性を先に確認する。trusted projectのPermission Profileでもpreflightが失敗するときだけ、OS属性・ACL・stale lockを調べる。lockはactiveなGitプロセスがなくstaleと確認できた場合だけ除去する。

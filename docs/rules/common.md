@@ -1,7 +1,7 @@
 # INSPIREI Common Agent Rules
 
 <!-- managed-by: INSPIREI/agent-harness -->
-Harness-Version: 1.0.25
+Harness-Version: 1.0.26
 
 この文書は全repo共通です。各repo固有の契約は `project.md` を正本とします。
 
@@ -57,6 +57,9 @@ Harness-Version: 1.0.25
 - **自分が起動したworkerは親が閉じる。** `orca worktree rm --worktree id:<repoId>::<path> --force`。`worker_done` が来なくても、
   マージ済みで未コミットが無いことを自分で確かめてから閉じる。worker自身は自分のworktreeを消さない（自分のセッションと報告ごと消える）。
 - **自分が入っているworktreeは自分で消さない。** マージまで済んだら「閉じてよい」と報告し、ユーザーか次の棚卸し（`tidy-all`）が閉じる。
+- **Orcaの「削除」はブランチを消さない。** 2026-12-03 に実測した挙動: `orca worktree rm`（UIの削除も同じ系統）は worktreeのディレクトリ・Orcaのエントリ・セッションを消し、`git worktree list` も自動で整うが、
+  **ローカルブランチは `--force` を付けても残る**。`--delete-branch` を付けるとマージ済みと証明できたものだけ削除され（証明できないものは残る）、**originのブランチはどちらでも残る**。
+  だから順番は「ブランチをローカル・originの両方から削除 → worktreeを閉じる」。削除ボタンだけに任せるとブランチが溜まる。取りこぼしは `tools/workspace/Close-WorkBranches.ps1 -Fetch -Apply` で拾う。
 - **閉じる前に実物を見る。** 完了報告の文面ではなく `git status --porcelain`（未コミット）と
   `git rev-list --count origin/<base>..HEAD`（未マージ）を確認する。拾う成果が残っていれば先に一本化し、
   会話の中にしかない残り課題はIssueへ移してから閉じる。
