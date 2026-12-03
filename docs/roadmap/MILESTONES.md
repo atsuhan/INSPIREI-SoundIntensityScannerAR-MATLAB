@@ -5,6 +5,7 @@
 
 **状態:** フェーズ定義済み・タスク未分解（2026-07-17 に milestones.json から移行）
 **方針（2026-11-26 井上さん決定。製品フォルダ `../docs/decisions.md`）:** SISAR は全面的に作り直す。旧系統 V4 の Unity 先行実装（四点／A／B-format）を MATLAB へ移して照合することはしない。MATLAB は次世代の原理（p-u、1次アンビソニックス）に合わせて数値正本を起こす（タスクはハードウェア検証の着手時に起こす）。下の P1（p-p 法）は旧系統の計画として残す。
+**棚卸し（2026-12-01）:** P1 の open 6 件のうち、既存コードに対して単独で実行できる P1-2 の MATLAB 参照照合を実施。P1-3 は P1-2 の完了待ち。P1-4 は依存項目に加え、物理プローブの配置・ch 順と校正の裏付けが必要。P1-5 は P1-4 と WAV・位置の対応を必要とし、P1-6 は P1-4 と旧 V4 凍結の方針に従う。P1-7 は収録機器や収録記録でサンプルレートを確定するまで保留。
 **採番:** `P<フェーズ>-<連番>`（backlog は `BL-<連番>`）。番号の欠番再利用は禁止。新タスクは各フェーズ末尾に連番追加
 
 ---
@@ -22,10 +23,12 @@
 - [ ] **P1-2** calcCrossSpectrum / calcIntensityPair — p-p法によるペア軸方向インテンシティ ｜優先:高｜複雑度:4｜依存:P1-1｜並行:不可
   - 詳細: `functions/acoustic/calcCrossSpectrum.m`（Welch 平均・周期 Hann 窓を自前生成・50% overlap・片側・窓パワー補正・Toolbox非依存）と `functions/acoustic/calcIntensityPair.m`（`I_r(f) = -Im{G12(f)} / (rho * 2*pi*f * micInterval)`、G12 = mean(conj(P1).*P2)、正方向 = mic1→mic2）。帯域積算値と dB（re 1e-12 W/m²、符号は別出力）を返す。式の導出元（Fahy "Sound Intensity" / ISO 9614-1）をコメントに明記
   - 受け入れ条件: `runAllTests` 全PASS（合成平面波: 有限差分補正 sin(k dr)/(k dr) 込みで理論値との相対誤差 <1%、補正なしで <5%、垂直入射で |I_r| < 1e-3×軸方向値、ch入替で符号反転、Gxx の総和 ≈ mean(x.^2) 相対誤差 <1%、Gyx == conj(Gxy)）／ professor 審査「合格」または「条件付き合格」の記録 ／ `rho`, `c`, `micInterval`, 帯域は引数（ハードコード禁止）
-  - 検証: Octave で `runAllTests`。MATLAB では `cpsd(p1,p2)` との符号・スケール一致を未検証として記録。professor 招集（物理量・符号・窓・上限周波数）
+  - 検証: Octave で `runAllTests`。MATLAB では `verifyCrossSpectrumWithCpsd` で符号・スケールを照合。professor 招集（物理量・符号・窓・上限周波数）
   - 触るファイル: functions/acoustic/calcCrossSpectrum.m（新規）, functions/acoustic/calcIntensityPair.m（新規）, tests/testCalcCrossSpectrum.m（新規）, tests/testCalcIntensityPair.m（新規）
   - 確認済み: `functions/acoustic/` は未作成（architecture.md に予定名のみ）。Octave で `cpsd`/`hann` は signal パッケージ依存のため自前実装が必要。既存関数はいずれも `[4 x N]` 行=ch 契約
   - メモ: 2026-11-17 整理: 実装とテスト（calcCrossSpectrum / calcIntensityPair・各 test）は main へ統合済み（commit 9f24ee3, af2ffb1）。MATLAB R2025b で runAllTests 3 PASS を確認。ただし受け入れ条件の professor 審査記録と MATLAB `cpsd` との符号・スケール一致確認が未確認のため未完了を維持（判断保留）。
+  - メモ: 2026-12-01 MATLAB R2025b で `runAllTests` は 3 PASS / 0 FAIL。500 Hz の遅延波に DC オフセットと傾きを加え、周期 Hann・セグメント平均除去をそろえて `cpsd(p2,p1)` の PSD を Δf でビン当たりパワーに換算した。FFT 長 128、127 で複素スペクトルのピーク相対誤差は最大 3.33e-16、300–750 Hz の積算インテンシティの相対誤差は最大 1.82e-16。伝搬方向 mic1→mic2 を正とする符号と周波数軸も一致。professor 審査と Octave 実行は未実施のため未完了を維持。
+  - メモ: 旧 Unity V4（`2aecd3465`、`VectorIntensityCalculator.cs`）の通常ペアは MATLAB と同じ `-Im{conj(P1).*P2}` の符号だが、単一窓で処理し、セグメント平均除去がなく、周波数重み付けを指定できる。互換用の左手系四点モードはペア符号と基底を組で保持する。コード上の差異のみ確認し、Unity 数値パリティと実機計測は未検証。
 - [ ] **P1-3** calcAirProperties — 気温・気圧から rho と c を算出 ｜優先:中｜複雑度:1｜依存:P1-2｜並行:可
   - 詳細: `functions/acoustic/calcAirProperties.m`: 入力 temperature [°C], pressure [hPa] → rho = p/(R_s T)（R_s=287.05 J/(kg K), p は Pa 換算）, c = 331.3*sqrt(1+T/273.15) [m/s]。`loadSetting` の `.temperature/.pressure` をそのまま渡せる
   - 受け入れ条件: `runAllTests` 全PASS（20°C/1013.25 hPa で rho=1.204±0.005, c=343.2±0.5）／ professor 審査

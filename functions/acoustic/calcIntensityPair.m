@@ -57,8 +57,8 @@ function result = calcIntensityPair(p1, p2, fs, micInterval, rho, opts)
 %           I(f) = -Im{ G12(f) } / (rho * omega * Δr)
 %                = -Im{ G12(f) } / (rho * 2*pi*f * Δr)
 %       という、係数2を含まない式になる（本実装はこちらを採用）。
-%       G12(f) は conj(X).*Y 規約（MATLAB cpsd との数値上の一致は未検証。
-%       calcCrossSpectrum.m のスケーリングの節を参照）。
+%       G12(f) は conj(X).*Y 規約。MATLAB cpsd との対応は
+%       calcCrossSpectrum.m のスケーリングの節を参照。
 %
 %       符号の直接確認: mic1→mic2方向へ平面波が伝搬する場合、
 %       P2 = P1 * exp(-j*k*Δr) （k = omega/c, 遅れて到達）とすると、
