@@ -110,7 +110,13 @@ verifyCrossSpectrumWithCpsd
 
 ## 必要なToolbox
 
-- Aerospace Toolbox（quatrotate, quatmultiply）
+- Aerospace Toolbox（quatrotate, quatmultiply）— `functions/transform/applyRotation.m` のみが使う。
+  無い場合は同ファイル内の簡易実装にフォールバックする（警告を出す）。
+  **⚠️ この2つの経路は逆向きの回転を適用する（`quatrotate` は受動回転で、簡易実装の回転行列の転置に相当）。**
+  旧系統は凍結中のため修正していない。詳細は `docs/decisions/decisions.md` の 2026-12-05 エントリ。
+
+`functions/acoustic/`・`functions/field/` と `tests/` は Toolbox に依存しない（base MATLAB のみ）。
+`tests/verifyCrossSpectrumWithCpsd.m` だけは Signal Processing Toolbox の `cpsd` を使う（照合用）。
 
 ## 関連リポジトリ
 
