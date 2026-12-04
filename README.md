@@ -43,7 +43,8 @@ SISAR/
 │   ├── example/           # 使い方サンプル
 │   ├── 2022_impreza_engine/
 │   ├── 2022_speaker_honjo/
-│   └── 2026_fieldreco_order_vs_motion/  # 数値実験（計測データなし）
+│   ├── 2026_fieldreco_order_vs_motion/  # 数値実験（計測データなし）
+│   └── 2026_fieldreco_error_sensitivity/ # 同（誤差感度）
 └── archives/              # 旧コード保管
 ```
 
