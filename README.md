@@ -37,11 +37,13 @@ SISAR/
 │   ├── io/                # データ読み書き（loadBytes, loadWav4ch, exportCsv 等）
 │   ├── transform/         # 座標変換（applyTranslation, applyRotation 等）
 │   ├── acoustic/          # 音響計算（calcIntensity 等）
+│   ├── field/             # 音場再構成（合成音場・カーネル補間・評価指標）
 │   └── vis/               # 可視化（plotScatter3d, plotVectorField 等）
 ├── projects/              # 計測キャンペーンごとの解析
 │   ├── example/           # 使い方サンプル
 │   ├── 2022_impreza_engine/
-│   └── 2022_speaker_honjo/
+│   ├── 2022_speaker_honjo/
+│   └── 2026_fieldreco_order_vs_motion/  # 数値実験（計測データなし）
 └── archives/              # 旧コード保管
 ```
 
@@ -53,6 +55,20 @@ projects/{計測名}/
 ├── config.m           # パラメータ設定
 └── runAnalysis.m      # 解析実行スクリプト
 ```
+
+## 音場再構成の数値実験
+
+`functions/field/` は次世代（連続音声＋軌道を正本にする方式）の音場再構成を扱う。
+合成音場の生成、物理拘束つきカーネル補間（Helmholtz 再生核のカーネルリッジ回帰）、
+NMSE とインテンシティ角度誤差の評価指標が入っている。base MATLAB のみで動き、Toolbox に依存しない。
+
+```matlab
+run('startup.m');
+addpath('projects/2026_fieldreco_order_vs_motion');
+runExperiment     % results/ に CSV を書き出す
+```
+
+設計と結果は `docs/specs/` を参照。計測データは使わない（合成データのみ）。
 
 ## 新しい計測を追加するには
 
