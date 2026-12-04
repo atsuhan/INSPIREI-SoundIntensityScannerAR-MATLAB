@@ -8,6 +8,9 @@
 - 検証方法: `quality.md`（存在する場合）
 - アーキテクチャ: `architecture.md`（設計変更時・存在する場合）
 - 大規模な設計: `specs/`
+  - 次世代（音場再構成）の評価の土台: `specs/2026-12-05-field-reconstruction-evaluation-framework.md`
+  - 移動1次 FOA vs 静止高次の数値比較: `specs/2026-12-05-moving-foa-vs-static-higher-order.md`
+  - 先行研究の整理: `specs/2026-12-05-prior-art-field-reconstruction.md`
 - 外部調査: `research/`
 - 長期的な技術判断: `decisions/`
 - 完了済み履歴: `roadmap/archive/`
